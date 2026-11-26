@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Commax RS485",
+        "description": "Select the serial port connected to the wallpad's RS485 bus.",
+        "data": {
+          "device": "Serial port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The serial port could not be opened.",
+      "no_data": "The port opened, but no Commax traffic was seen on it."
+    },
+    "abort": {
+      "already_configured": "This serial port is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Devices to poll",
+        "description": "Device numbers that the wallpad does not poll by itself. The integration polls these in quiet moments on the bus. Leave everything empty if all your devices already show up.",
+        "data": {
+          "light": "Lights",
+          "thermostat": "Thermostats",
+          "fan": "Ventilators",
+          "outlet": "Outlets"
+        }
+      }
+    },
+    "error": {
+      "invalid_id": "Device numbers must be whole numbers from 1 to 255."
+    }
+  },
+  "entity": {
+    "light": {
+      "light": {
+        "name": "Light {device_id}"
+      }
+    },
+    "select": {
+      "outlet_mode": {
+        "name": "Standby cutoff mode",
+        "state": {
+          "auto": "Automatic",
+          "manual": "Manual"
+        }
+      }
+    },
+    "number": {
+      "outlet_threshold": {
+        "name": "Standby cutoff threshold"
+      }
+    },
+    "fan": {
+      "ventilator": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Auto",
+              "manual": "Manual",
+              "sleep": "Sleep",
+              "bypass": "Bypass",
+              "heat": "Heat exchange"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_connected": {
+      "message": "The serial port is not connected."
+    }
+  }
+}

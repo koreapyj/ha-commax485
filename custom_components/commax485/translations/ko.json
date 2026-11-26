@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Commax RS485",
+        "description": "월패드 RS485 버스에 연결된 시리얼 포트를 선택하세요.",
+        "data": {
+          "device": "시리얼 포트"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "시리얼 포트를 열 수 없습니다.",
+      "no_data": "포트는 열렸지만 Commax 통신이 보이지 않습니다."
+    },
+    "abort": {
+      "already_configured": "이미 설정된 시리얼 포트입니다."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "직접 폴링할 기기",
+        "description": "월패드가 스스로 질의하지 않는 기기의 번호입니다. 버스가 조용한 순간에 통합이 직접 질의합니다. 모든 기기가 이미 보인다면 비워 두세요.",
+        "data": {
+          "light": "조명",
+          "thermostat": "보일러",
+          "fan": "환기",
+          "outlet": "콘센트"
+        }
+      }
+    },
+    "error": {
+      "invalid_id": "기기 번호는 1부터 255까지의 정수여야 합니다."
+    }
+  },
+  "entity": {
+    "light": {
+      "light": {
+        "name": "조명 {device_id}"
+      }
+    },
+    "select": {
+      "outlet_mode": {
+        "name": "대기전력 차단 모드",
+        "state": {
+          "auto": "자동",
+          "manual": "수동"
+        }
+      }
+    },
+    "number": {
+      "outlet_threshold": {
+        "name": "대기전력 차단 기준"
+      }
+    },
+    "fan": {
+      "ventilator": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "자동",
+              "manual": "수동",
+              "sleep": "취침",
+              "bypass": "바이패스",
+              "heat": "전열"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_connected": {
+      "message": "시리얼 포트가 연결되어 있지 않습니다."
+    }
+  }
+}

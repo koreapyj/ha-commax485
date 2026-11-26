@@ -1,0 +1,22 @@
+{
+  "domain": "commax485",
+  "name": "Commax RS485",
+  "categories": [
+    "hubs_protocols.building_automation"
+  ],
+  "codeowners": [
+    "@koreapyj"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "usb"
+  ],
+  "documentation": "https://github.com/koreapyj/ha-commax485",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/koreapyj/ha-commax485/issues",
+  "requirements": [
+    "serialx"
+  ],
+  "version": "0.1.0"
+}
