@@ -17,6 +17,7 @@ from .hub import Commax485ConfigEntry, CommaxHub
 from .protocol import FAN_MODE_BY_NAME, FAN_SPEED_MAX, DeviceKind, FanState
 
 SPEED_RANGE = (1, FAN_SPEED_MAX)
+PRESET_MODE_OFF = "manual"
 
 
 async def async_setup_entry(
@@ -62,8 +63,11 @@ class CommaxFan(CommaxEntity[FanState], FanEntity):
 
     @property
     def preset_mode(self) -> str | None:
-        if (state := self._state) is None or state.speed == 0:
+        if (state := self._state) is None:
             return None
+        if state.speed == 0:
+            # The device reports no mode while off; show manual instead of unknown.
+            return PRESET_MODE_OFF
         return state.mode
 
     async def async_turn_on(
