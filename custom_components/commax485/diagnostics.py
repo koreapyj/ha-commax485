@@ -23,6 +23,9 @@ async def async_get_config_entry_diagnostics(
         "devices": {
             f"{kind}.{device_id}": {
                 "available": hub.is_available((kind, device_id)),
+                "seconds_since_seen": round(age, 1)
+                if (age := hub.seconds_since_seen((kind, device_id))) is not None
+                else None,
                 "state": asdict(state)
                 if (state := hub.states.get((kind, device_id)))
                 else None,

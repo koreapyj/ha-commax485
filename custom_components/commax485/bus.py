@@ -188,6 +188,8 @@ class CommaxBus:
 
     def _handle_frame(self, frame: bytes, now: float) -> FrameKey | None:
         self.stats["frames"] += 1
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            _LOGGER.debug("rx %s", frame.hex(" "))
         in_flight = self._in_flight
         if in_flight is not None and frame == in_flight.command.frame:
             # Our own transmission read back from the adapter.
@@ -261,6 +263,8 @@ class CommaxBus:
             if not pending.poll:
                 self.stats["commands_dropped"] += 1
             return
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            _LOGGER.debug("tx %s", pending.command.frame.hex(" "))
         pending.attempts_left -= 1
         pending.sent_at = now
         self._in_flight = pending

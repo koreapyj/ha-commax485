@@ -16,8 +16,6 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .bus import CommaxBus
 from .const import (
-    AVAILABILITY_CHECK_INTERVAL,
-    AVAILABILITY_TIMEOUT,
     BAUDRATE,
     CONF_DEVICES,
     CONF_POLL,
@@ -25,6 +23,8 @@ from .const import (
     RECONNECT_DELAY,
     RECONNECT_MIN_INTERVAL,
     RECONNECT_UNAVAILABLE_RATIO,
+    STALE_CHECK_INTERVAL,
+    STALE_TIMEOUT,
     TICK_INTERVAL,
 )
 from .protocol import Command, DeviceKind, DeviceState, Update, poll_frames
@@ -76,7 +76,7 @@ class CommaxHub:
         self._reopen_now = False
         self._reconnect_task: asyncio.Task[None] | None = None
         self._tick_handle: asyncio.TimerHandle | None = None
-        self._unsub_availability: CALLBACK_TYPE | None = None
+        self._unsub_stale_check: CALLBACK_TYPE | None = None
 
     @property
     def connected(self) -> bool:
@@ -84,17 +84,17 @@ class CommaxHub:
 
     async def async_start(self) -> None:
         await self._async_connect()
-        self._unsub_availability = async_track_time_interval(
+        self._unsub_stale_check = async_track_time_interval(
             self.hass,
-            self._async_check_availability,
-            timedelta(seconds=AVAILABILITY_CHECK_INTERVAL),
+            self._async_check_stale,
+            timedelta(seconds=STALE_CHECK_INTERVAL),
         )
 
     async def async_stop(self) -> None:
         self._stopping = True
-        if self._unsub_availability is not None:
-            self._unsub_availability()
-            self._unsub_availability = None
+        if self._unsub_stale_check is not None:
+            self._unsub_stale_check()
+            self._unsub_stale_check = None
         if self._tick_handle is not None:
             self._tick_handle.cancel()
             self._tick_handle = None
@@ -209,6 +209,11 @@ class CommaxHub:
     def is_available(self, key: DeviceKey) -> bool:
         return key in self._available
 
+    def seconds_since_seen(self, key: DeviceKey) -> float | None:
+        if (seen := self._last_seen.get(key)) is None:
+            return None
+        return self._clock() - seen
+
     def _set_available(self, available: set[DeviceKey]) -> None:
         changed = self._available ^ available
         self._available = available
@@ -216,26 +221,22 @@ class CommaxHub:
             self._notify(key)
 
     @callback
-    def _async_check_availability(self, _now: datetime) -> None:
+    def _async_check_stale(self, _now: datetime) -> None:
         if self._transport is None:
             return
         now = self._clock()
-        available = {
-            key
-            for key in self.known
-            if now - self._last_seen.get(key, float("-inf")) < AVAILABILITY_TIMEOUT
-        }
-        self._set_available(available)
-
         if not self.known or now - self._connected_at < max(
-            AVAILABILITY_TIMEOUT, RECONNECT_MIN_INTERVAL
+            STALE_TIMEOUT, RECONNECT_MIN_INTERVAL
         ):
             return
-        unavailable = len(self.known) - len(available)
-        if unavailable / len(self.known) > RECONNECT_UNAVAILABLE_RATIO:
+        stale = sum(
+            now - self._last_seen.get(key, float("-inf")) >= STALE_TIMEOUT
+            for key in self.known
+        )
+        if stale / len(self.known) > RECONNECT_UNAVAILABLE_RATIO:
             _LOGGER.warning(
                 "%d of %d devices stopped responding, reopening %s",
-                unavailable,
+                stale,
                 len(self.known),
                 self.port,
             )

@@ -44,7 +44,7 @@ The wallpad is the only master on the bus and polls every device in turn; a full
 
 The wallpad does not detect collisions and keeps polling on a fixed schedule, so commands are sent only when the bus stays quiet for long enough. Those moments are learned by watching the traffic, which takes about 12 seconds after startup. The silence after a poll that no device answers is one example. Each command is retried up to 10 times until the device acknowledges it.
 
-If a device does not answer for about 12 seconds, its entities are shown as unavailable.
+Entities are shown as unavailable while the serial port is closed, and after it is opened until the device is first heard.
 
 ## Troubleshooting
 
